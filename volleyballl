@@ -1961,6 +1961,7 @@ do
     local themeNames = {"Mystic Midnight Blue", "Winter Frost", "Emerald Meadow", "Sakura Blossom"}
     local symbols = { ["Winter Frost"] = "❄", ["Emerald Meadow"] = "❧", ["Sakura Blossom"] = "❀" }
     local overlay, tweens = nil, {}
+    local themeRevision = 0
     local themePath = "AnonyHubConfigs/gui-theme.txt"
     local current = themeNames[1]
     pcall(function()
@@ -1997,6 +1998,8 @@ do
 
     local function applyTheme(name)
         if not table.find(themeNames, name) then return end
+        themeRevision += 1
+        local revision = themeRevision
         local ok, err = pcall(function() WindUI:SetTheme(name) end)
         if not ok then warn("GUI theme unavailable:", err); return end
         clearParticles()
@@ -2007,7 +2010,14 @@ do
         end)
         if not symbols[name] then return end
         local host = findWindow()
-        if not host then return end
+        -- Wait for WindUI to finish mounting and sizing the window.
+        for attempt = 1, 60 do
+            if host or revision ~= themeRevision then break end
+            task.wait(0.25)
+            if revision ~= themeRevision then return end
+            host = findWindow()
+        end
+        if revision ~= themeRevision or not host then return end
         overlay = Instance.new("Frame")
         overlay.Name = "DeterminedThemeParticles"
         overlay.Size = UDim2.fromScale(1, 1)
@@ -2043,7 +2053,9 @@ do
         Values = themeNames, Default = current, Value = current, Multi = false,
         Callback = applyTheme
     })
-    task.defer(function() applyTheme(current) end)
+    task.defer(function()
+        if themeRevision == 0 then applyTheme(current) end
+    end)
 end
 
 ConfigTab:Section({ Title = "Config Manager" }) 
