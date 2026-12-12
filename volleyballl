@@ -1179,7 +1179,7 @@ CharacterTab:Section({ Title = "Attributes" })
 local diveSpeedInput = CharacterTab:Input({ 
     Title = "Dive Speed", 
     Desc = "Enter dive speed value", 
-    Value = "0.95", 
+    Value = "", 
     Callback = function(text) 
         local num = tonumber(text) 
         if num then 
@@ -1191,7 +1191,7 @@ local diveSpeedInput = CharacterTab:Input({
 local jumpPowerInput = CharacterTab:Input({ 
     Title = "Jump Power", 
     Desc = "Enter jump power value", 
-    Value = "1.1", 
+    Value = "", 
     Callback = function(text) 
         local num = tonumber(text) 
         if num then 
@@ -1203,7 +1203,7 @@ local jumpPowerInput = CharacterTab:Input({
 local speedInput = CharacterTab:Input({ 
     Title = "Speed", 
     Desc = "Enter speed value", 
-    Value = "0.85", 
+    Value = "", 
     Callback = function(text) 
         local num = tonumber(text) 
         if num then 
@@ -1212,11 +1212,6 @@ local speedInput = CharacterTab:Input({
     end 
 }) 
 
-task.spawn(function() 
-    game:GetService("Players").LocalPlayer:SetAttribute("Multiplier_DiveSpeed", 0.95) 
-    game:GetService("Players").LocalPlayer:SetAttribute("Multiplier_JumpPower", 1.1) 
-    game:GetService("Players").LocalPlayer:SetAttribute("Multiplier_Speed", 0.85) 
-end) 
 
 CharacterTab:Section({ Title = "Movement" }) 
 
