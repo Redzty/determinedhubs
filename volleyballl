@@ -1962,7 +1962,7 @@ do
     local symbols = { ["Winter Frost"] = "❄", ["Emerald Meadow"] = "❧", ["Sakura Blossom"] = "❀" }
     local overlay, tweens = nil, {}
     local themeRevision = 0
-    local themePath = "AnonyHubConfigs/gui-theme.txt"
+    local themePath = "DeterminedsConfigs/gui-theme.txt"
     local current = themeNames[1]
     pcall(function()
         local saved = readfile(themePath)
@@ -2005,7 +2005,7 @@ do
         clearParticles()
         current = name
         pcall(function()
-            if not isfolder("AnonyHubConfigs") then makefolder("AnonyHubConfigs") end
+            if not isfolder("DeterminedsConfigs") then makefolder("DeterminedsConfigs") end
             writefile(themePath, name)
         end)
         if not symbols[name] then return end
@@ -2105,7 +2105,7 @@ ConfigTab:Button({
             return HttpService:JSONEncode(configData) 
         end) 
         if success then 
-            local folder = "AnonyHubConfigs" 
+            local folder = "DeterminedsConfigs" 
             if not isfolder(folder) then 
                 makefolder(folder) 
             end 
@@ -2123,7 +2123,7 @@ local function loadSavedConfig(name, silent)
             WindUI:Notify({ Title = "Error", Content = "Please enter a config name!", Duration = 3 }) 
             return 
         end 
-        local folder = "AnonyHubConfigs" 
+        local folder = "DeterminedsConfigs" 
         local filePath = folder .. "/" .. name .. ".json" 
         if not isfile(filePath) then 
             WindUI:Notify({ Title = "Error", Content = "Config '" .. name .. "' not found!", Duration = 3 }) 
@@ -2229,7 +2229,7 @@ ConfigTab:Button({
             WindUI:Notify({ Title = "Error", Content = "Enter a config name first!", Duration = 3 })
             return
         end
-        local folder = "AnonyHubConfigs"
+        local folder = "DeterminedsConfigs"
         if not isfolder(folder) then makefolder(folder) end
         if not isfile(folder .. "/" .. configName .. ".json") then
             WindUI:Notify({ Title = "Error", Content = "Save the config first!", Duration = 3 })
@@ -2244,7 +2244,7 @@ ConfigTab:Button({
     Title = "Disable Auto Load",
     Desc = "Stop loading a config automatically",
     Callback = function()
-        local path = "AnonyHubConfigs/autoload.txt"
+        local path = "DeterminedsConfigs/autoload.txt"
         if isfile(path) then delfile(path) end
         WindUI:Notify({ Title = "Auto Load", Content = "Disabled", Duration = 3 })
     end
@@ -2258,7 +2258,7 @@ ConfigTab:Button({
             WindUI:Notify({ Title = "Error", Content = "Please enter a config name!", Duration = 3 }) 
             return 
         end 
-        local folder = "AnonyHubConfigs" 
+        local folder = "DeterminedsConfigs" 
         local filePath = folder .. "/" .. configName .. ".json" 
         if not isfile(filePath) then 
             WindUI:Notify({ Title = "Error", Content = "Config '" .. configName .. "' not found!", Duration = 3 }) 
@@ -2273,7 +2273,7 @@ ConfigTab:Button({
     Title = "List Configs", 
     Desc = "List all saved configs", 
     Callback = function() 
-        local folder = "AnonyHubConfigs" 
+        local folder = "DeterminedsConfigs" 
         if not isfolder(folder) then 
             WindUI:Notify({ Title = "No Configs", Content = "No configs found!", Duration = 3 }) 
             return 
@@ -2312,7 +2312,7 @@ ConfigTab:Button({
 
 -- Auto-load the saved configuration after all UI and callbacks are initialized.
 task.defer(function()
-    local path = "AnonyHubConfigs/autoload.txt"
+    local path = "DeterminedsConfigs/autoload.txt"
     if not isfile(path) then return end
     local ok, savedName = pcall(readfile, path)
     if ok and type(savedName) == "string" and savedName ~= "" then
