@@ -634,6 +634,7 @@ local maxChargeHookActive = false
 local oldNamecallMaxCharge = nil 
 local mtMaxCharge = nil 
 
+
 local function enableMaxCharge() 
     if maxChargeHookActive then return end 
     local ReplicatedStorage = game:GetService("ReplicatedStorage") 
@@ -685,6 +686,62 @@ configControls.MaxCharge = MainTab:Toggle({
         end 
     end 
 }) 
+
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed or UserInputService:GetFocusedTextBox() then return end
+
+    if input.KeyCode == Enum.KeyCode.G then
+        configControls.MaxCharge:Set(not maxChargeEnabled)
+    end
+end)
+
+-- Charge status display (UI only)
+local chargeIndicator = {}
+do
+    local parent = LocalPlayer:WaitForChild("PlayerGui")
+    local previous = parent:FindFirstChild("ChargeStatus")
+    if previous then previous:Destroy() end
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "ChargeStatus"
+    gui.ResetOnSpawn = false
+    gui.Parent = parent
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.fromOffset(190, 32)
+    label.AnchorPoint = Vector2.new(1, 0.5)
+    label.Position = UDim2.new(1, -15, 0.5, 0)
+    label.BackgroundColor3 = Color3.fromHex("#17274B")
+    label.BackgroundTransparency = 0.15
+    label.Font = Enum.Font.GothamBold
+    label.TextSize = 13
+    label.Parent = gui
+    local corner = Instance.new("UICorner", label)
+    corner.CornerRadius = UDim.new(0, 8)
+    chargeIndicator.visible = true
+    local function refresh()
+        label.Text = "Max Charge [G]: " .. (maxChargeEnabled and "ON" or "OFF")
+        label.TextColor3 = Color3.fromHex(maxChargeEnabled and "#4ADE80" or "#F87171")
+    end
+    refresh()
+    local last = maxChargeEnabled
+    local connection
+    connection = RunService.Heartbeat:Connect(function()
+        if not gui.Parent then connection:Disconnect() return end
+        if last ~= maxChargeEnabled then
+            last = maxChargeEnabled
+            refresh()
+        end
+    end)
+    configControls.ChargeIndicator = MainTab:Toggle({
+        Title = "Show Charge Indicator",
+        Desc = "Display charge status on the side of the screen",
+        Value = true,
+        Callback = function(state)
+            chargeIndicator.visible = state
+            gui.Enabled = state
+            refresh()
+        end
+    })
+end
 
 MainTab:Section({ Title = "Ability Settings" }) 
 
@@ -2094,6 +2151,7 @@ ConfigTab:Button({
             SanjuTilt = sanjuTiltEnabled, 
             RedirectSpike = redirectSpikeEnabled, 
             MaxCharge = maxChargeEnabled, 
+            ChargeIndicator = chargeIndicator.visible,
             AntiLag = false 
         } 
         local success, json = pcall(function() 
@@ -2188,7 +2246,8 @@ local function loadSavedConfig(name, silent)
                 FastAttack = fastAttackEnabled, FastAttackManual = fastAttackManualEnabled,
                 JumpSpike = jumpSpikeEnabled, InfCharge = infChargeEnabled,
                 SanjuTilt = sanjuTiltEnabled, RedirectSpike = redirectSpikeEnabled,
-                MaxCharge = maxChargeEnabled
+                MaxCharge = maxChargeEnabled,
+                ChargeIndicator = decoded.ChargeIndicator ~= false
             }
             for key, value in pairs(uiValues) do
                 local control = configControls[key]
